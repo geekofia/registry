@@ -134,3 +134,163 @@ describe("DataTable", () => {
     expect(on.onRowClick).not.toHaveBeenCalled();
   });
 });
+
+// A whole list, loaded at once: the table sorts it itself.
+type Item = { id: string; name: string; amount: number | null; on: string | null };
+const ITEMS: Item[] = [
+  { id: "a", name: "item 10", amount: 250, on: "2026-03-01" },
+  { id: "b", name: "Item 2", amount: null, on: "2026-01-15" },
+  { id: "c", name: "item 1", amount: 75, on: null },
+  { id: "d", name: "", amount: 1200, on: "2025-12-31" },
+];
+const ITEM_COLUMNS: DataTableColumn<Item>[] = [
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "amount", header: "Amount" },
+  {
+    id: "on",
+    header: "Date",
+    accessorFn: (item) => item.on,
+    cell: ({ row }) => row.original.on ?? "—",
+  },
+  {
+    id: "actions",
+    header: "Actions",
+    enableSorting: false,
+    cell: () => <button type="button">Edit</button>,
+  },
+];
+
+const byId = (item: Item) => item.id;
+const ids = () =>
+  screen
+    .getAllByRole("row")
+    .slice(1)
+    .map((row) => row.getAttribute("data-row-id"));
+
+describe("DataTable with sortMode client", () => {
+  const user = () => userEvent.setup();
+
+  it("sorts text naturally and ignoring case, with empty values last either way", async () => {
+    const u = user();
+    render(
+      <DataTable
+        sortMode="client"
+        columns={ITEM_COLUMNS}
+        data={ITEMS}
+        getRowId={byId}
+        emptyMessage="None"
+      />,
+    );
+
+    expect(ids()).toEqual(["a", "b", "c", "d"]);
+    await u.click(screen.getByRole("button", { name: "Name" }));
+    expect(ids()).toEqual(["c", "b", "a", "d"]);
+    expect(screen.getByRole("columnheader", { name: "Name" })).toHaveAttribute(
+      "aria-sort",
+      "ascending",
+    );
+    await u.click(screen.getByRole("button", { name: "Name" }));
+    expect(ids()).toEqual(["a", "b", "c", "d"]);
+    expect(screen.getByRole("columnheader", { name: "Name" })).toHaveAttribute(
+      "aria-sort",
+      "descending",
+    );
+  });
+
+  it("sorts numbers and dates by value, with empty values last either way", async () => {
+    const u = user();
+    render(
+      <DataTable
+        sortMode="client"
+        columns={ITEM_COLUMNS}
+        data={ITEMS}
+        getRowId={byId}
+        emptyMessage="None"
+      />,
+    );
+
+    await u.click(screen.getByRole("button", { name: "Amount" }));
+    expect(ids()).toEqual(["c", "a", "d", "b"]);
+    await u.click(screen.getByRole("button", { name: "Amount" }));
+    expect(ids()).toEqual(["d", "a", "c", "b"]);
+
+    await u.click(screen.getByRole("button", { name: "Date" }));
+    expect(ids()).toEqual(["d", "b", "a", "c"]);
+    await u.click(screen.getByRole("button", { name: "Date" }));
+    expect(ids()).toEqual(["a", "b", "d", "c"]);
+  });
+
+  it("goes back to the given order on a third click, and starts from defaultSorting", async () => {
+    const u = user();
+    render(
+      <DataTable
+        sortMode="client"
+        columns={ITEM_COLUMNS}
+        data={ITEMS}
+        getRowId={byId}
+        defaultSorting={[{ id: "amount", desc: true }]}
+        emptyMessage="None"
+      />,
+    );
+
+    expect(ids()).toEqual(["d", "a", "c", "b"]);
+    await u.click(screen.getByRole("button", { name: "Amount" }));
+    expect(ids()).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("follows the caller's sorting when it's given", async () => {
+    const u = user();
+    const onSortingChange = vi.fn();
+    render(
+      <DataTable
+        sortMode="client"
+        columns={ITEM_COLUMNS}
+        data={ITEMS}
+        getRowId={byId}
+        sorting={[{ id: "name", desc: true }]}
+        onSortingChange={onSortingChange}
+        emptyMessage="None"
+      />,
+    );
+
+    expect(ids()).toEqual(["a", "b", "c", "d"]);
+    await u.click(screen.getByRole("button", { name: "Amount" }));
+    expect(onSortingChange).toHaveBeenCalledWith([{ id: "amount", desc: false }]);
+    expect(ids()).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("shows neither search nor paging when it isn't given them", () => {
+    render(
+      <DataTable
+        sortMode="client"
+        columns={ITEM_COLUMNS}
+        data={ITEMS}
+        getRowId={byId}
+        emptyMessage="None"
+      />,
+    );
+
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Next" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Actions" })).not.toBeInTheDocument();
+  });
+
+  it("leaves the server's order alone in server mode", async () => {
+    const u = user();
+    const onSortingChange = vi.fn();
+    render(
+      <DataTable
+        columns={ITEM_COLUMNS}
+        data={ITEMS}
+        getRowId={byId}
+        sorting={[]}
+        onSortingChange={onSortingChange}
+        emptyMessage="None"
+      />,
+    );
+
+    await u.click(screen.getByRole("button", { name: "Name" }));
+    expect(onSortingChange).toHaveBeenCalledWith([{ id: "name", desc: false }]);
+    expect(ids()).toEqual(["a", "b", "c", "d"]);
+  });
+});
