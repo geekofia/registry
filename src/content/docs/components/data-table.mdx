@@ -15,7 +15,8 @@ import DataTableClientDemo from "../../../components/demos/data-table-client";
 The rows come from your server, so search, sorting and paging are yours: keep them in the URL with
 [useCursorTableParams](/registry/hooks/use-cursor-table-params/). Pages go next and previous, as
 with cursor pagination. Columns are TanStack Table's; `meta: { className: "hidden md:table-cell" }`
-keeps a column off a phone.
+keeps a column off a phone, and `meta: { align: "end" }` lines a column up at the end, header and
+sort button too, as for numbers.
 
 ## Usage
 
@@ -53,8 +54,13 @@ const columns: DataTableColumn<Person>[] = [
 />;
 ```
 
+A column sorts only if it has an `accessorKey` or `accessorFn`, even when your server does the
+sorting: TanStack Table offers a header's sort button only for columns it can read a value from. For
+a column that only renders a `cell`, give it an `accessorFn` that returns the value it shows (`() =>
+null` works too, but a real value keeps it sortable in client mode).
+
 `onRowClick` makes rows clickable; links and buttons inside a row still act on their own. Give each
-row a real link too, for keyboards. `labels` translates loading, error, previous and next. `classNames` (`search`, `frame`, `head`, `cell`, `pageButton`) restyles it.
+row a real link too, for keyboards. `labels` translates loading, error, previous and next. `classNames` (`search`, `frame`, `head`, `cell`, `footer`, `pageButton`) restyles it.
 
 ## A list loaded whole
 
@@ -83,6 +89,25 @@ own, starting from `defaultSorting`, unless you pass `sorting` (and `onSortingCh
   getRowId={(holiday) => holiday.id}
   defaultSorting={[{ id: "on", desc: false }]}
   emptyMessage="No holidays yet."
+/>
+```
+
+A `footer` (rows of cells, such as totals) stays below the rows however they're sorted, and shows
+only when there are rows to show. Its cells line up with the columns, so give a hidden column's cell
+the same class (`hidden md:table-cell`).
+
+```tsx
+<DataTable
+  sortMode="client"
+  columns={columns}
+  data={lines}
+  emptyMessage="No lines."
+  footer={
+    <tr>
+      <td className="px-3 py-2.5">Total</td>
+      <td className="px-3 py-2.5 text-right">{total}</td>
+    </tr>
+  }
 />
 ```
 

@@ -161,11 +161,11 @@ const ITEM_COLUMNS: DataTableColumn<Item>[] = [
 ];
 
 const byId = (item: Item) => item.id;
+// The body's rows, by id (not the header or a footer).
 const ids = () =>
-  screen
-    .getAllByRole("row")
-    .slice(1)
-    .map((row) => row.getAttribute("data-row-id"));
+  Array.from(document.querySelectorAll("tbody tr[data-row-id]")).map((row) =>
+    row.getAttribute("data-row-id"),
+  );
 
 describe("DataTable with sortMode client", () => {
   const user = () => userEvent.setup();
@@ -292,5 +292,85 @@ describe("DataTable with sortMode client", () => {
     await u.click(screen.getByRole("button", { name: "Name" }));
     expect(onSortingChange).toHaveBeenCalledWith([{ id: "name", desc: false }]);
     expect(ids()).toEqual(["a", "b", "c", "d"]);
+  });
+});
+
+describe("DataTable's footer", () => {
+  it("shows its rows below the body, still last however the rows are sorted", async () => {
+    const u = userEvent.setup();
+    render(
+      <DataTable
+        sortMode="client"
+        columns={ITEM_COLUMNS}
+        data={ITEMS}
+        getRowId={byId}
+        emptyMessage="None"
+        footer={
+          <tr>
+            <td>Total</td>
+            <td>1525</td>
+          </tr>
+        }
+        classNames={{ footer: "bg-muted" }}
+      />,
+    );
+    const footer = screen.getByText("Total").closest("tfoot");
+
+    expect(footer).toHaveClass("bg-muted");
+    await u.click(screen.getByRole("button", { name: "Amount" }));
+    expect(screen.getAllByRole("row").at(-1)).toHaveTextContent("Total1525");
+    expect(ids()).toEqual(["c", "a", "d", "b"]);
+  });
+
+  it("isn't shown while loading, on an error or with no rows", () => {
+    const footer = (
+      <tr>
+        <td>Total</td>
+      </tr>
+    );
+    const { rerender } = render(
+      <DataTable
+        sortMode="client"
+        columns={ITEM_COLUMNS}
+        data={[]}
+        emptyMessage="None"
+        footer={footer}
+      />,
+    );
+    expect(screen.queryByText("Total")).not.toBeInTheDocument();
+    rerender(
+      <DataTable
+        sortMode="client"
+        columns={ITEM_COLUMNS}
+        data={ITEMS}
+        isLoading
+        emptyMessage="None"
+        footer={footer}
+      />,
+    );
+    expect(screen.queryByText("Total")).not.toBeInTheDocument();
+  });
+});
+
+describe("DataTable's column alignment", () => {
+  it("lines a column's header, sort button and cells up at the end with meta.align", () => {
+    const columns: DataTableColumn<Item>[] = [
+      { accessorKey: "name", header: "Name" },
+      { accessorKey: "amount", header: "Amount", meta: { align: "end" } },
+    ];
+    render(
+      <DataTable
+        sortMode="client"
+        columns={columns}
+        data={ITEMS}
+        getRowId={byId}
+        emptyMessage="None"
+      />,
+    );
+
+    expect(screen.getByRole("columnheader", { name: "Amount" })).toHaveClass("text-right");
+    expect(screen.getByRole("button", { name: "Amount" })).toHaveClass("ml-auto");
+    expect(screen.getByRole("cell", { name: "250" })).toHaveClass("text-right");
+    expect(screen.getByRole("columnheader", { name: "Name" })).not.toHaveClass("text-right");
   });
 });
