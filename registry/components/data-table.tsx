@@ -45,12 +45,25 @@ export type DataTableClassNames = {
   frame?: string;
   head?: string;
   cell?: string;
+  footer?: string;
   pageButton?: string;
 };
 
-/** A column's own class, from `meta: { className }`, e.g. "hidden md:table-cell". */
-const columnClassName = (columnDef: { meta?: unknown }) =>
-  (columnDef.meta as { className?: string } | undefined)?.className ?? "";
+/**
+ * A column's `meta`: `className` for its header and cells (e.g. "hidden
+ * md:table-cell"), and `align: "end"` to line them up at the end, as for
+ * numbers.
+ */
+export type DataTableColumnMeta = { className?: string; align?: "start" | "end" };
+
+const columnMeta = (columnDef: { meta?: unknown }) =>
+  (columnDef.meta as DataTableColumnMeta | undefined) ?? {};
+
+/** A column's own class, and its alignment. */
+const columnClassName = (columnDef: { meta?: unknown }) => {
+  const meta = columnMeta(columnDef);
+  return twMerge(meta.align === "end" && "text-right", meta.className);
+};
 
 /** Who sorts the rows: the server (the caller asks it for each sort), or the table itself. */
 export type DataTableSortMode = "server" | "client";
@@ -141,9 +154,11 @@ function sortRows<TData extends RowData>(
  *
  * Search shows with `onSearchChange`, and is debounced; the page buttons show
  * with `onNextPage` or `onPreviousPage`. Columns are TanStack Table's, with
- * `meta: { className }` to hide one on a phone. `getRowId` keeps each row's
- * identity through sorting. `onRowClick` makes rows clickable; give each a
- * real link too, for keyboards.
+ * `meta: { className }` to hide one on a phone and `meta: { align: "end" }`
+ * for numbers. `getRowId` keeps each row's
+ * identity through sorting. `footer` (rows of cells, e.g. totals) stays
+ * below the rows however they're sorted. `onRowClick` makes rows clickable;
+ * give each a real link too, for keyboards.
  */
 export function DataTable<TData extends RowData>({
   columns,
@@ -164,6 +179,7 @@ export function DataTable<TData extends RowData>({
   onNextPage,
   onPreviousPage,
   emptyMessage,
+  footer,
   onRowClick,
   labels = ENGLISH,
   classNames = {},
@@ -192,6 +208,8 @@ export function DataTable<TData extends RowData>({
   onNextPage?: () => void;
   onPreviousPage?: () => void;
   emptyMessage: string;
+  /** Rows below the body (`<tr>`s, e.g. totals), shown with rows to show. */
+  footer?: ReactNode;
   onRowClick?: (row: TData) => void;
   labels?: DataTableLabels;
   classNames?: DataTableClassNames;
@@ -317,7 +335,10 @@ export function DataTable<TData extends RowData>({
                       <button
                         type="button"
                         onClick={column.getToggleSortingHandler()}
-                        className="hover:text-foreground flex items-center gap-1.5 select-none"
+                        className={twMerge(
+                          "hover:text-foreground flex items-center gap-1.5 select-none",
+                          columnMeta(column.columnDef).align === "end" && "ml-auto",
+                        )}
                       >
                         <table.FlexRender header={header} />
                         <Sort className={`size-3.5 ${direction ? "" : "opacity-60"}`} aria-hidden />
@@ -365,6 +386,11 @@ export function DataTable<TData extends RowData>({
                       </tr>
                     ))}
           </tbody>
+          {footer && !isLoading && !isError && rows.length > 0 && (
+            <tfoot className={twMerge("bg-muted/50 border-t font-medium", classNames.footer)}>
+              {footer}
+            </tfoot>
+          )}
         </table>
       </div>
 

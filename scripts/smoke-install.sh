@@ -94,7 +94,14 @@ export const App = () => (
   <ThemeProvider storageKey="smoke-theme">
     <ThemeToggle />
     {/* A list loaded whole, and a server's page. */}
-    <DataTable sortMode="client" columns={columns} data={rows} getRowId={(row) => row.id} emptyMessage="None" />
+    <DataTable
+      sortMode="client"
+      columns={columns}
+      data={rows}
+      getRowId={(row) => row.id}
+      emptyMessage="None"
+      footer={<tr><td>Total</td><td>10</td></tr>}
+    />
     <DataTable
       columns={columns}
       data={rows}
