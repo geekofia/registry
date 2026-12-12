@@ -171,7 +171,7 @@
       "name": "data-table",
       "type": "registry:component",
       "title": "Data table",
-      "description": "A server-driven table: debounced search, sorting and next/previous pages, on TanStack Table.",
+      "description": "A table with sortable headers, on TanStack Table: sorted by your server, with debounced search and next/previous pages, or in the browser for a list loaded whole.",
       "dependencies": ["@tanstack/react-table", "lucide-react", "tailwind-merge"],
       "registryDependencies": ["@geekofia/use-debounced-value"],
       "files": [

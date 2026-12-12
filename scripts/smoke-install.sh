@@ -71,20 +71,45 @@ JSON
 
 shadcn="shadcn@$(node -p "require('$registry/node_modules/shadcn/package.json').version")"
 step "shadcn add" npx --yes "$shadcn" add @geekofia/theme-toggle --yes
+step "shadcn add data-table" npx --yes "$shadcn" add @geekofia/data-table --yes
 
-for file in src/components/theme-toggle.tsx src/components/theme-provider.tsx public/theme-init.js; do
+for file in src/components/theme-toggle.tsx src/components/theme-provider.tsx public/theme-init.js \
+  src/components/data-table.tsx src/hooks/use-debounced-value.ts; do
   step "installed $file" test -f "$file"
 done
 step "no shadcn ui imports" bash -c '! grep -rq "components/ui/" src/components' 
 cat > src/app.tsx <<TSX
 import { ThemeProvider } from "@/components/theme-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { DataTable, type DataTableColumn } from "@/components/data-table";
+
+type Row = { id: string; name: string; amount: number | null };
+const columns: DataTableColumn<Row>[] = [
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "amount", header: "Amount" },
+];
+const rows: Row[] = [{ id: "1", name: "Asha", amount: 10 }];
 
 export const App = () => (
   <ThemeProvider storageKey="smoke-theme">
     <ThemeToggle />
+    {/* A list loaded whole, and a server's page. */}
+    <DataTable sortMode="client" columns={columns} data={rows} getRowId={(row) => row.id} emptyMessage="None" />
+    <DataTable
+      columns={columns}
+      data={rows}
+      search=""
+      onSearchChange={() => {}}
+      sorting={[]}
+      onSortingChange={() => {}}
+      hasNextPage={false}
+      hasPreviousPage={false}
+      onNextPage={() => {}}
+      onPreviousPage={() => {}}
+      emptyMessage="None"
+    />
   </ThemeProvider>
 );
 TSX
 step "type-check" bash -c 'npx tsc || { find src public -type f; exit 1; }'
-echo "Installed and type-checked: theme-toggle, theme-provider, theme-init."
+echo "Installed and type-checked: theme-toggle, theme-provider, theme-init, data-table, use-debounced-value."

@@ -1,11 +1,12 @@
 ---
 title: Data table
-description: A server-driven table with debounced search, sorting and next/previous pages.
+description: A table with sortable headers, sorted by your server (with search and next/previous pages) or in the browser for a list loaded whole.
 ---
 
 import Demo from "../../../components/Demo.astro";
 import Install from "../../../components/Install.astro";
 import DataTableDemo from "../../../components/demos/data-table";
+import DataTableClientDemo from "../../../components/demos/data-table-client";
 
 <Demo>
   <DataTableDemo client:load />
@@ -54,5 +55,39 @@ const columns: DataTableColumn<Person>[] = [
 
 `onRowClick` makes rows clickable; links and buttons inside a row still act on their own. Give each
 row a real link too, for keyboards. `labels` translates loading, error, previous and next. `classNames` (`search`, `frame`, `head`, `cell`, `pageButton`) restyles it.
+
+## A list loaded whole
+
+<Demo>
+  <DataTableClientDemo client:load />
+</Demo>
+
+When every row is already in the browser (holidays, leave types, a claim's lines), let the table sort
+them: `sortMode="client"`. Each column sorts by its value, from `accessorKey` or `accessorFn`:
+
+- Text compares ignoring case and naturally, so "Item 2" comes before "Item 10". ISO dates sort right as
+  text.
+- Numbers and `Date`s sort by value.
+- Empty values (`null`, `undefined`, `""`) go last, whichever way.
+- Rows that tie keep the order they came in.
+
+Every column starts ascending. A third click goes back to the order it started in. Its sorting is its
+own, starting from `defaultSorting`, unless you pass `sorting` (and `onSortingChange`). Leave out
+`onSearchChange` and the page handlers and it shows neither.
+
+```tsx
+<DataTable
+  sortMode="client"
+  columns={columns}
+  data={holidays}
+  getRowId={(holiday) => holiday.id}
+  defaultSorting={[{ id: "on", desc: false }]}
+  emptyMessage="No holidays yet."
+/>
+```
+
+Don't use it for a list that comes a page at a time: sorting one page in the browser only shuffles that
+page. Sort on the server instead (`sortMode="server"`, the default). `getRowId` keeps each row's
+identity through sorting, which is worth giving in either mode.
 
 <Install item="data-table" />
