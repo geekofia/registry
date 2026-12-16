@@ -3,6 +3,11 @@ import { Drawer } from "@base-ui/react/drawer";
 import { DownloadIcon, ListFilterIcon, XIcon } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 import {
+  AsyncMultiSelect,
+  type AsyncMultiSelectLabels,
+  type Option,
+} from "@/components/async-multi-select";
+import {
   DateRangePicker,
   describeDayRange,
   type DateRangePickerLabels,
@@ -13,6 +18,8 @@ import {
   type ActiveFilter,
   type DateRangeValue,
   type FilterField,
+  type FilterOption,
+  type NumberRangeValue,
   type FilterValues,
 } from "@/lib/table-filters";
 
@@ -31,7 +38,15 @@ export type DataTableFiltersLabels = {
   exporting: string;
   remove: (field: string) => string;
   clearAll: string;
+  /** A number range's two boxes, named after its field: "Amount from", "Amount to". */
+  numberFrom: (field: string) => string;
+  numberTo: (field: string) => string;
+  /** A number range with one end, in its chip: "From ₹5,000", "Up to ₹10,000". */
+  atLeast: (amount: string) => string;
+  atMost: (amount: string) => string;
   dateRange?: DateRangePickerLabels;
+  /** A searched list's picker (the async multi-select). */
+  picker?: AsyncMultiSelectLabels;
 };
 
 const ENGLISH: DataTableFiltersLabels = {
@@ -49,7 +64,27 @@ const ENGLISH: DataTableFiltersLabels = {
   exporting: "Exporting…",
   remove: (field) => `Remove the ${field} filter`,
   clearAll: "Clear all",
+  numberFrom: (field) => `${field} from`,
+  numberTo: (field) => `${field} to`,
+  atLeast: (amount) => `From ${amount}`,
+  atMost: (amount) => `Up to ${amount}`,
 };
+
+/** A number range in words, as its chip says it: "₹5,000 – ₹10,000", "Up to 500". */
+function describeNumberRange(
+  range: NumberRangeValue,
+  {
+    prefix = "",
+    locale,
+    labels,
+  }: { prefix?: string; locale?: string; labels: DataTableFiltersLabels },
+) {
+  const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const say = (text: string) => `${prefix}${format.format(Number(text))}`;
+  if (range.from && range.to) return `${say(range.from)} – ${say(range.to)}`;
+  if (range.from) return labels.atLeast(say(range.from));
+  return labels.atMost(say(range.to ?? "0"));
+}
 
 /** Classes for its parts, winning over its own. */
 export type DataTableFiltersClassNames = {
@@ -228,6 +263,47 @@ function FilterFieldInput({
     );
   }
 
+  if (field.kind === "numberRange") {
+    const range = (value as NumberRangeValue | undefined) ?? {};
+    const box = (end: "from" | "to") => (
+      <input
+        type="number"
+        inputMode="decimal"
+        min={0}
+        step="any"
+        aria-label={(end === "from" ? labels.numberFrom : labels.numberTo)(field.label)}
+        placeholder={end === "from" ? "0" : "∞"}
+        value={range[end] ?? ""}
+        onChange={(event) => onChange({ ...range, [end]: event.target.value || undefined })}
+        className="border-input h-9 w-full min-w-0 rounded-lg border bg-transparent px-3 text-sm outline-none focus-visible:ring-2"
+      />
+    );
+    return (
+      <fieldset className={twMerge("flex flex-col gap-2", className)}>
+        <legend className="mb-2 font-medium">{field.label}</legend>
+        <div className="flex items-center gap-2">
+          {field.prefix && <span className="text-muted-foreground">{field.prefix}</span>}
+          {box("from")}
+          <span className="text-muted-foreground">–</span>
+          {box("to")}
+        </div>
+      </fieldset>
+    );
+  }
+
+  if (field.kind === "search") {
+    return (
+      <SearchField
+        id={id}
+        field={field}
+        value={Array.isArray(value) ? value : []}
+        onChange={onChange}
+        labels={labels.picker}
+        className={className}
+      />
+    );
+  }
+
   if (field.kind === "one") {
     const chosen = typeof value === "string" ? value : "";
     return (
@@ -290,6 +366,53 @@ function FilterFieldInput({
 }
 
 /**
+ * A searched list's field: the registry's async multi-select, its chosen ones named
+ * from `field.options` until it learns more from its own searches.
+ */
+function SearchField({
+  id,
+  field,
+  value,
+  onChange,
+  labels,
+  className,
+}: {
+  id: string;
+  field: Extract<FilterField, { kind: "search" }>;
+  value: string[];
+  onChange: (value: string[]) => void;
+  labels?: AsyncMultiSelectLabels;
+  className?: string;
+}) {
+  const [known, setKnown] = useState<Record<string, string>>({});
+  const labelOf = (each: string) =>
+    known[each] ?? field.options.find((option) => option.value === each)?.label ?? each;
+  const toOption = (option: FilterOption): Option => ({ id: option.value, label: option.label });
+
+  return (
+    <div className={twMerge("flex flex-col gap-2", className)}>
+      <label htmlFor={id} className="font-medium">
+        {field.label}
+      </label>
+      <AsyncMultiSelect
+        id={id}
+        value={value.map((each) => ({ id: each, label: labelOf(each) }))}
+        onChange={(chosen) => {
+          setKnown((current) => ({
+            ...current,
+            ...Object.fromEntries(chosen.map((each) => [each.id, each.label])),
+          }));
+          onChange(chosen.map((each) => each.id));
+        }}
+        search={async (query, signal) => (await field.search(query, signal)).map(toOption)}
+        minQueryLength={field.minQueryLength}
+        labels={labels}
+      />
+    </div>
+  );
+}
+
+/**
  * The filters that are on, as chips above the table ("Department: Sales,
  * Design"), each removable, and Clear all. Nothing while none is on. `active`
  * comes from use-table-filters (or activeFilters).
@@ -322,7 +445,9 @@ export function DataTableFilterChips({
             {filter.label}:{" "}
             {filter.range
               ? describeDayRange(filter.range, { locale, labels: labels.dateRange })
-              : filter.values.join(", ")}
+              : filter.numberRange
+                ? describeNumberRange(filter.numberRange, { prefix: filter.prefix, locale, labels })
+                : filter.values.join(", ")}
           </span>
           <button
             type="button"

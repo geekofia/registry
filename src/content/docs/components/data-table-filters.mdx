@@ -15,8 +15,14 @@ import DataTableFiltersDemo from "../../../components/demos/data-table-filters";
   the bottom below.
 - Filters are picked in the drawer and take effect on **Apply**, all at once. Closing it drops what
   was picked; **Reset** clears them all.
-- Each field is several of a list (with a search when `searchable`), one of a list (or any), or a
-  date range ([date range picker](/registry/components/date-range-picker/)).
+- Each field is one of:
+  - `many`: several of a list, with a search when `searchable`;
+  - `one`: one of a list, or any;
+  - `dateRange`: two days ([date range picker](/registry/components/date-range-picker/));
+  - `numberRange`: two numbers, either end open, with a `prefix` such as "₹" in its chip;
+  - `search`: several found by a search as you type
+    ([async multi-select](/registry/components/async-multi-select/)), for lists too long to show.
+    Values are ids; pass `options` with the labels of those in hand, so the chips can name them.
 - With `onExport`, an **Export** button beside it, disabled while `exporting`.
 - It knows nothing of the address or the server: values in, values out.
   [useTableFilters](/registry/hooks/use-table-filters/) keeps them in the URL.
@@ -32,6 +38,8 @@ const fields: FilterField[] = [
   { key: "department", label: "Department", kind: "many", searchable: true, options: departments },
   { key: "status", label: "Status", kind: "one", options: statuses },
   { key: "joined", label: "Joined", kind: "dateRange" },
+  { key: "amount", label: "Amount", kind: "numberRange", prefix: "₹" },
+  { key: "employee", label: "Employee", kind: "search", search: findPeople, options: chosenPeople },
 ];
 
 const filters = useTableFilters(useSearchParams(), fields);

@@ -224,12 +224,13 @@
       "name": "data-table-filters",
       "type": "registry:component",
       "title": "Data table filters",
-      "description": "A table's filters in a drawer, applied all at once, with chips for those that are on, and an Export button.",
+      "description": "A table's filters in a drawer (lists, searched lists, date and number ranges), applied all at once, with chips and an Export button.",
       "dependencies": ["@base-ui/react", "lucide-react", "tailwind-merge"],
       "registryDependencies": [
         "@geekofia/table-filters",
         "@geekofia/date-range-picker",
-        "@geekofia/use-media-query"
+        "@geekofia/use-media-query",
+        "@geekofia/async-multi-select"
       ],
       "files": [
         {
