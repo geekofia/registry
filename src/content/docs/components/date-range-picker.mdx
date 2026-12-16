@@ -1,0 +1,38 @@
+---
+title: Date range picker
+description: Two days from a calendar, as plain YYYY-MM-DD strings, labelled in the browser's locale with Intl.
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import DateRangePickerDemo from "../../../components/demos/date-range-picker";
+
+<Demo>
+  <DateRangePickerDemo client:load />
+</Demo>
+
+As shadcn's range date picker: a button saying the range, opening a calendar (two months from `md`
+up, one below) to pick a start, then an end.
+
+- Days are plain `YYYY-MM-DD` strings, at no time zone, and either end can be open: "From 10 Jun
+  2026", "Until 15 Jun 2026".
+- Labels follow the browser's locale (or `locale`) through `Intl`, so it needs no date library.
+- `describeDayRange(range)` says a range as the button does, e.g. for a filter's chip.
+
+```tsx
+import { DateRangePicker, type DayRange } from "@/components/date-range-picker";
+
+const [range, setRange] = useState<DayRange>({});
+
+<DateRangePicker id="joined" value={range} onChange={setRange} />;
+```
+
+| Prop                | Default | What                                      |
+| ------------------- | ------- | ----------------------------------------- |
+| `value`, `onChange` |         | `{ from?, to? }`, as `YYYY-MM-DD`         |
+| `defaultMonth`      | today   | The month it opens on with nothing picked |
+| `locale`            | browser | For the labels                            |
+| `labels`            | English | Any time, from, until, clear              |
+| `classNames`        |         | trigger, popup                            |
+
+<Install item="date-range-picker" />

@@ -1,0 +1,61 @@
+---
+title: Data table filters
+description: A table's filters in a drawer, applied all at once, with chips for those that are on, and an Export button.
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import DataTableFiltersDemo from "../../../components/demos/data-table-filters";
+
+<Demo>
+  <DataTableFiltersDemo client:load />
+</Demo>
+
+- A **Filters** button says how many are on, and opens a drawer: from the right from `md` up, from
+  the bottom below.
+- Filters are picked in the drawer and take effect on **Apply**, all at once. Closing it drops what
+  was picked; **Reset** clears them all.
+- Each field is several of a list (with a search when `searchable`), one of a list (or any), or a
+  date range ([date range picker](/registry/components/date-range-picker/)).
+- With `onExport`, an **Export** button beside it, disabled while `exporting`.
+- It knows nothing of the address or the server: values in, values out.
+  [useTableFilters](/registry/hooks/use-table-filters/) keeps them in the URL.
+
+## Usage
+
+```tsx
+import { DataTableFilterChips, DataTableFilters } from "@/components/data-table-filters";
+import { useTableFilters } from "@/hooks/use-table-filters";
+import type { FilterField } from "@/lib/table-filters";
+
+const fields: FilterField[] = [
+  { key: "department", label: "Department", kind: "many", searchable: true, options: departments },
+  { key: "status", label: "Status", kind: "one", options: statuses },
+  { key: "joined", label: "Joined", kind: "dateRange" },
+];
+
+const filters = useTableFilters(useSearchParams(), fields);
+
+<DataTableFilters
+  fields={fields}
+  values={filters.values}
+  onApply={filters.apply}
+  onExport={() => exportCsv(filters.values)}
+  exporting={exporting}
+/>
+<DataTableFilterChips active={filters.active} onRemove={filters.clear} onClearAll={() => filters.clear()} />
+```
+
+Pass `<DataTableFilters>` as the [data table](/registry/components/data-table/)'s `filters`, and
+the chips above it.
+
+| Prop                    | Default | What                                                   |
+| ----------------------- | ------- | ------------------------------------------------------ |
+| `fields`                |         | `many`, `one` or `dateRange` fields, in order          |
+| `values`, `onApply`     |         | What's applied, by field key; every field at once      |
+| `onExport`, `exporting` |         | An Export button, disabled while exporting             |
+| `locale`                | browser | For dates' labels                                      |
+| `labels`                | English | Buttons, title, any, search, export, remove, clear all |
+| `classNames`            |         | button, popup, field, apply                            |
+
+<Install item="data-table-filters" />
