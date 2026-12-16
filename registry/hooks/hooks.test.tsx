@@ -4,6 +4,8 @@ import { act, renderHook } from "@testing-library/react";
 import { useCursorTableParams } from "./use-cursor-table-params";
 import { useDebouncedValue } from "./use-debounced-value";
 import { useIsMobile, useMediaQuery } from "./use-media-query";
+import { useTableFilters } from "./use-table-filters";
+import type { FilterField } from "@/lib/table-filters";
 
 describe("useDebouncedValue", () => {
   it("gives the value once it has stopped changing", () => {
@@ -88,5 +90,60 @@ describe("useCursorTableParams", () => {
     expect(result.current.url).toBe("sortDirection=desc");
     act(() => result.current.table.setPerPage(50));
     expect(result.current.table.perPage).toBe(50);
+  });
+});
+
+describe("useTableFilters", () => {
+  const fields: FilterField[] = [
+    {
+      key: "status",
+      label: "Status",
+      kind: "many",
+      options: [
+        { value: "active", label: "Active" },
+        { value: "on_leave", label: "On leave" },
+      ],
+    },
+    { key: "joined", label: "Joined", kind: "dateRange" },
+  ];
+
+  const withUrl = (initial: string) =>
+    renderHook(() => {
+      const [params, setParams] = useState(new URLSearchParams(initial));
+      const filters = useTableFilters(
+        [params, (update) => setParams((previous) => update(previous))],
+        fields,
+      );
+      return { filters, url: params.toString() };
+    });
+
+  it("reads the filters from the URL, and counts those that are on", () => {
+    const { result } = withUrl("status=active&joinedFrom=2026-01-01&search=rao");
+
+    expect(result.current.filters.values).toEqual({
+      status: ["active"],
+      joined: { from: "2026-01-01" },
+    });
+    expect(result.current.filters.count).toBe(2);
+    expect(result.current.filters.active.map((each) => each.label)).toEqual(["Status", "Joined"]);
+  });
+
+  it("applies them all at once, back to the first page, and clears one or all", () => {
+    const { result } = withUrl("search=rao&after=c3");
+
+    act(() =>
+      result.current.filters.apply({
+        status: ["active", "on_leave"],
+        joined: { to: "2026-06-30" },
+      }),
+    );
+    expect(result.current.url).toBe("search=rao&status=active%2Con_leave&joinedTo=2026-06-30");
+
+    act(() => result.current.filters.clear("status"));
+    expect(result.current.url).toBe("search=rao&joinedTo=2026-06-30");
+
+    act(() => result.current.filters.clear());
+    expect(result.current.url).toBe("search=rao");
+    expect(result.current.filters.count).toBe(0);
   });
 });

@@ -18,6 +18,8 @@ export const ALLOWED_PACKAGES = [
   "lucide-react",
   "@tanstack/react-table",
   "tailwind-merge",
+  // shadcn's Calendar is built on it: the date range picker's calendar.
+  "react-day-picker",
 ];
 const ALWAYS = ["react", "react-dom"];
 const NAMESPACE = "@geekofia/";

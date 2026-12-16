@@ -180,6 +180,63 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "table-filters",
+      "type": "registry:lib",
+      "title": "Table filters",
+      "description": "A table's filters and how they're kept in the URL: lists, one value or a date range, pure and framework-free.",
+      "files": [
+        {
+          "path": "registry/lib/table-filters.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "use-table-filters",
+      "type": "registry:hook",
+      "title": "useTableFilters",
+      "description": "A table's filters, kept in the URL beside its search and cursor, applied all at once, with any router.",
+      "registryDependencies": ["@geekofia/table-filters"],
+      "files": [
+        {
+          "path": "registry/hooks/use-table-filters.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "date-range-picker",
+      "type": "registry:component",
+      "title": "Date range picker",
+      "description": "Two days from a calendar, as plain YYYY-MM-DD strings, labelled in the browser's locale with Intl.",
+      "dependencies": ["@base-ui/react", "lucide-react", "react-day-picker", "tailwind-merge"],
+      "registryDependencies": ["@geekofia/use-media-query"],
+      "files": [
+        {
+          "path": "registry/components/date-range-picker.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filters",
+      "type": "registry:component",
+      "title": "Data table filters",
+      "description": "A table's filters in a drawer, applied all at once, with chips for those that are on, and an Export button.",
+      "dependencies": ["@base-ui/react", "lucide-react", "tailwind-merge"],
+      "registryDependencies": [
+        "@geekofia/table-filters",
+        "@geekofia/date-range-picker",
+        "@geekofia/use-media-query"
+      ],
+      "files": [
+        {
+          "path": "registry/components/data-table-filters.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

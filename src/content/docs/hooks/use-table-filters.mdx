@@ -1,0 +1,36 @@
+---
+title: useTableFilters
+description: A table's filters, kept in the URL beside its search and cursor, applied all at once, with any router.
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import DataTableFiltersDemo from "../../../components/demos/data-table-filters";
+
+<Demo>
+  <DataTableFiltersDemo client:load />
+</Demo>
+
+Keeps the [data table filters](/registry/components/data-table-filters/) in the address, beside
+[useCursorTableParams](/registry/hooks/use-cursor-table-params/)'s search, sort and cursor, so a
+filtered list can be bookmarked, shared or refreshed, and the back button undoes an apply.
+
+- A list is comma-separated (`department=d1,d2`), one value is itself (`status=active`), and a date
+  range is two days (`joinedFrom=2026-01-01&joinedTo=2026-06-30`, either alone).
+- Values it doesn't know (another option, a bad date) are left out. While a list's options are
+  still loading, any value is kept. A field's `aliases` read an older address's values.
+- Applying writes every field at once and goes back to the first page.
+
+```tsx
+import { useSearchParams } from "react-router";
+import { useTableFilters } from "@/hooks/use-table-filters";
+
+const filters = useTableFilters(useSearchParams(), fields);
+// filters.values: by field key, for the query and the export
+// filters.active: labelled, for the chips; filters.count
+// filters.apply(values), filters.clear(key?) — every field, or one
+```
+
+The pure parts (`readFilters`, `writeFilters`, `activeFilters`) are in `@/lib/table-filters`.
+
+<Install item="use-table-filters" />
