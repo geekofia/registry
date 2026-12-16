@@ -110,3 +110,45 @@ describe("activeFilters", () => {
     expect(activeFilters(fields, { department: [] })).toEqual([]);
   });
 });
+
+describe("number ranges and searched lists", () => {
+  const more: FilterField[] = [
+    { key: "amount", label: "Amount", kind: "numberRange", prefix: "₹" },
+    {
+      key: "employee",
+      label: "Employee",
+      kind: "search",
+      search: async () => [],
+      // Labels for the values in hand, so the chips can name them.
+      options: [{ value: "e1", label: "Asha Rao" }],
+    },
+  ];
+
+  it("reads and writes a number range, leaving out what isn't a number", () => {
+    expect(readFilters(more, new URLSearchParams("amountFrom=5000&amountTo=lots"))).toEqual({
+      amount: { from: "5000" },
+    });
+    expect(readFilters(more, new URLSearchParams("amountFrom=-3&amountTo=10000.50"))).toEqual({
+      amount: { to: "10000.50" },
+    });
+    expect(
+      writeFilters(more, new URLSearchParams(), { amount: { from: "5000", to: "x" } }).toString(),
+    ).toBe("amountFrom=5000");
+  });
+
+  it("keeps a searched list's values whatever its options, since they're only the ones in hand", () => {
+    expect(readFilters(more, new URLSearchParams("employee=e1,e9"))).toEqual({
+      employee: ["e1", "e9"],
+    });
+    expect(writeFilters(more, new URLSearchParams(), { employee: ["e1", "e9"] }).toString()).toBe(
+      "employee=e1%2Ce9",
+    );
+  });
+
+  it("labels them for the chips, a searched value by its option when there is one", () => {
+    expect(activeFilters(more, { amount: { from: "5000" }, employee: ["e1", "e9"] })).toEqual([
+      { key: "amount", label: "Amount", values: [], numberRange: { from: "5000" }, prefix: "₹" },
+      { key: "employee", label: "Employee", values: ["Asha Rao", "e9"] },
+    ]);
+  });
+});

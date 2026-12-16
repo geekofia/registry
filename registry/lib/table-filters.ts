@@ -1,8 +1,9 @@
 // A table's filters, and how they're kept in the address (search params): pure,
 // framework-free, shared by data-table-filters (the drawer and the chips) and
 // use-table-filters (the address). A list is comma-separated (`department=d1,d2`),
-// one value is itself (`status=active`), and a date range is two plain dates
-// (`joinedFrom=2026-01-01&joinedTo=2026-06-30`, either one alone).
+// one value is itself (`status=active`), a date range is two plain dates
+// (`joinedFrom=2026-01-01&joinedTo=2026-06-30`, either one alone), and a number
+// range two numbers (`amountFrom=5000&amountTo=10000`).
 
 export type FilterOption = { value: string; label: string };
 
@@ -31,10 +32,28 @@ export type FilterField =
   | (FieldBase & {
       /** Between two days, either end open. */
       kind: "dateRange";
+    })
+  | (FieldBase & {
+      /** Between two numbers (0 or more), either end open. */
+      kind: "numberRange";
+      /** Before each number in its chip, e.g. "₹". */
+      prefix?: string;
+    })
+  | (FieldBase & {
+      /**
+       * Several, found by a search as you type (too many to list): values are ids,
+       * kept whatever `options` holds.
+       */
+      kind: "search";
+      search: (query: string, signal: AbortSignal) => Promise<FilterOption[]>;
+      /** Labels for the values in hand (the page looks them up), for the chips. */
+      options: FilterOption[];
+      minQueryLength?: number;
     });
 
-/** Days as YYYY-MM-DD, in no time zone. */
+/** Days as YYYY-MM-DD, in no time zone; or, for a number range, numbers as text. */
 export type DateRangeValue = { from?: string; to?: string };
+export type NumberRangeValue = { from?: string; to?: string };
 
 export type FilterValue = string[] | string | DateRangeValue;
 export type FilterValues = Record<string, FilterValue | undefined>;
@@ -45,9 +64,17 @@ export type ActiveFilter = {
   label: string;
   values: string[];
   range?: DateRangeValue;
+  numberRange?: NumberRangeValue;
+  prefix?: string;
 };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const NUMBER = /^\d+(\.\d+)?$/;
+
+/** A number of 0 or more, as text: "5000", "10000.50". */
+export function isAmount(text: string | null | undefined): text is string {
+  return Boolean(text && NUMBER.test(text));
+}
 
 /** A real day, as YYYY-MM-DD: not "2026-02-30". */
 export function isDay(text: string | null | undefined): text is string {
@@ -73,19 +100,23 @@ const toKey = (key: string) => `${key}To`;
 export function readFilters(fields: FilterField[], params: URLSearchParams): FilterValues {
   const values: FilterValues = {};
   for (const field of fields) {
-    if (field.kind === "dateRange") {
+    if (field.kind === "dateRange" || field.kind === "numberRange") {
+      const valid = field.kind === "dateRange" ? isDay : isAmount;
       const from = params.get(fromKey(field.key));
       const to = params.get(toKey(field.key));
       const range: DateRangeValue = {};
-      if (isDay(from)) range.from = from;
-      if (isDay(to)) range.to = to;
+      if (valid(from)) range.from = from;
+      if (valid(to)) range.to = to;
       if (range.from || range.to) values[field.key] = range;
       continue;
     }
 
     const raw = params.get(field.key);
     if (!raw) continue;
-    if (field.kind === "many") {
+    if (field.kind === "search") {
+      const chosen = [...new Set(raw.split(",").map((each) => each.trim()))].filter(Boolean);
+      if (chosen.length > 0) values[field.key] = chosen;
+    } else if (field.kind === "many") {
       const chosen = [
         ...new Set(raw.split(",").flatMap((each) => known(field, each.trim()) ?? [])),
       ].filter(Boolean);
@@ -113,11 +144,12 @@ export function writeFilters(
   next.delete("before");
   for (const field of fields) {
     const value = values[field.key];
-    if (field.kind === "dateRange") {
+    if (field.kind === "dateRange" || field.kind === "numberRange") {
+      const valid = field.kind === "dateRange" ? isDay : isAmount;
       const range = (value ?? {}) as DateRangeValue;
-      setOrDelete(next, fromKey(field.key), isDay(range.from) ? range.from : undefined);
-      setOrDelete(next, toKey(field.key), isDay(range.to) ? range.to : undefined);
-    } else if (field.kind === "many") {
+      setOrDelete(next, fromKey(field.key), valid(range.from) ? range.from : undefined);
+      setOrDelete(next, toKey(field.key), valid(range.to) ? range.to : undefined);
+    } else if (field.kind === "many" || field.kind === "search") {
       const list = Array.isArray(value) ? value.filter(Boolean) : [];
       setOrDelete(next, field.key, list.length > 0 ? list.join(",") : undefined);
     } else {
@@ -147,6 +179,17 @@ export function activeFilters(fields: FilterField[], values: FilterValues): Acti
     if (!isActive(value)) return [];
     if (field.kind === "dateRange") {
       return [{ key: field.key, label: field.label, values: [], range: value as DateRangeValue }];
+    }
+    if (field.kind === "numberRange") {
+      return [
+        {
+          key: field.key,
+          label: field.label,
+          values: [],
+          numberRange: value as NumberRangeValue,
+          ...(field.prefix ? { prefix: field.prefix } : {}),
+        },
+      ];
     }
     const chosen = Array.isArray(value) ? value : [value as string];
     const labels = chosen.map(
