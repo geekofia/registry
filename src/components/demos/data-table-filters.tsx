@@ -3,6 +3,11 @@ import { DataTableFilterChips, DataTableFilters } from "@/components/data-table-
 import { useTableFilters } from "@/hooks/use-table-filters";
 import type { FilterField } from "@/lib/table-filters";
 
+const MANAGERS = ["Asha Rao", "Ravi Kumar", "Meera Iyer", "Kavya Nair"].map((label) => ({
+  value: label.toLowerCase().replace(/\W+/g, "-"),
+  label,
+}));
+
 const FIELDS: FilterField[] = [
   {
     key: "department",
@@ -25,6 +30,15 @@ const FIELDS: FilterField[] = [
     ],
   },
   { key: "joined", label: "Joined", kind: "dateRange" },
+  { key: "salary", label: "Salary", kind: "numberRange", prefix: "₹" },
+  {
+    key: "manager",
+    label: "Manager",
+    kind: "search",
+    search: async (query) =>
+      MANAGERS.filter((each) => each.label.toLowerCase().includes(query.toLowerCase())),
+    options: MANAGERS,
+  },
 ];
 
 /** The drawer and its chips, kept in an address (here, in memory) by useTableFilters. */
