@@ -1,0 +1,39 @@
+---
+title: Note
+description: A tinted note about a whole form, step or page, info or warning.
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import NoteDemo from "../../../components/demos/note";
+
+<Demo>
+  <NoteDemo client:load />
+</Demo>
+
+## Usage
+
+```tsx
+import { Note } from "@/components/note";
+
+<Note>A change applies from today; past days keep the rules they were worked under.</Note>
+
+<Note tone="warning" title="This can't be undone">
+  Once filed, a return can only be corrected with a revised one.
+</Note>
+```
+
+For what applies to a whole form or step, at its bottom, rather than to one field. Put an
+explanation of a single field behind a [field info](/registry/components/field-info/) button
+instead, and keep errors in an alert.
+
+- **`tone`**: `"info"` (the default) or `"warning"`, for what can't be undone or is easy to
+  miss.
+- **`title`**: optional, in bold above the text.
+- **Several notes** read better as one: pass a `<ul>`, and it's listed.
+- **`className`** wins over the box's classes; `classNames` styles the `icon`, `title` and
+  `body`.
+
+It has `role="note"`.
+
+<Install item="note" />

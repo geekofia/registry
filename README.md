@@ -40,6 +40,8 @@ it lists, and import `tokens.css` after Tailwind so its colours work.
 | `announcement-banner`     | A banner or notice in five tones, folding long text                   |
 | `async-multi-select`      | Options from a server search as chips, with an optional All           |
 | `switch`                  | An on/off switch                                                      |
+| `note`                    | A tinted note about a whole form or page, info or warning             |
+| `field-info`              | An ⓘ beside a field's label, opening on hover or tap                  |
 | `data-table`              | A server-driven table with search, sorting and cursor pages           |
 | `use-debounced-value`     | A value once it stops changing                                        |
 | `use-media-query`         | A media query kept up to date, and `useIsMobile`                      |

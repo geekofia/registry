@@ -1,0 +1,38 @@
+---
+title: Field info
+description: An info button beside a field's label, opening its explanation on hover or tap.
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import FieldInfoDemo from "../../../components/demos/field-info";
+
+<Demo>
+  <FieldInfoDemo client:load />
+</Demo>
+
+## Usage
+
+```tsx
+import { FieldInfo } from "@/components/field-info";
+
+<label htmlFor="minimum">Counts from (minutes)</label>
+<FieldInfo id="minimum-info" about="Counts from (minutes)">
+  Beyond the shift's hours. Less than this isn't overtime; above it, all the extra time is.
+</FieldInfo>
+<input id="minimum" aria-describedby="minimum-info" />
+```
+
+For an explanation that would otherwise sit under a field. Keep limits, formats and what a
+blank means visible under the field: people need those while typing.
+
+- **Opening:** it opens on hover (after `delay`, 300 ms) or on a click or a tap, so it works on
+  phones, where a tooltip wouldn't. Escape or a click outside closes it. Focus alone doesn't
+  open it, so tabbing through a form stays quiet.
+- **Screen readers:** the text is also rendered, visually hidden, with `id`. Point the field's
+  `aria-describedby` at it, and screen readers read it whether it's open or not.
+- **`about`** names the button ("About Counts from (minutes)").
+- **`labels`** changes that wording: `{ trigger: (about) => … }`.
+- **`className`** styles the button and `classNames.popup` the popup.
+
+<Install item="field-info" />
