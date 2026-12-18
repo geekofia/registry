@@ -1,0 +1,48 @@
+---
+title: Form steps
+description: The numbered step row and the step panels for useFormSteps.
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import FormStepsDemo from "../../../components/demos/form-steps";
+
+<Demo>
+  <FormStepsDemo client:load />
+</Demo>
+
+## Usage
+
+```tsx
+import { FormStepPanel, FormSteps } from "@/components/form-steps";
+import { useFormSteps } from "@/hooks/use-form-steps";
+
+const steps = useFormSteps({ steps: [...], editing });
+
+<FormSteps steps={steps} errorIds={steps.stepsWithErrors(Object.keys(form.formState.errors))} />
+<form id="location" onSubmit={steps.submit(form.handleSubmit(save, onInvalid))}>
+  <FormStepPanel steps={steps} id="basics">…</FormStepPanel>
+  <FormStepPanel steps={steps} id="address">…</FormStepPanel>
+</form>
+```
+
+The state is in [useFormSteps](/registry/hooks/use-form-steps/); these draw it.
+
+- **`FormSteps`:** a number for each step, a tick once done, red when it holds an error (from
+  `errorIds`, or a step that isn't `ready`), with its title beneath.
+  - Steps that can be opened are buttons. The current one has `aria-current="step"`.
+  - Each move is announced to screen readers ("Step 2 of 3: Address").
+  - `labels` changes the wording: `{ nav, stepOf: (n, total, title) => … }`.
+- **`FormStepPanel`:** one step's fields, a group named by the step's title.
+  - Every panel stays mounted and only the current one shows. What was typed, and anything
+    loaded lazily such as a map, survives moving between steps.
+  - Something that measures itself while hidden (a map) should measure again when it's shown.
+- **The footer is yours,** built on your own buttons and dialog:
+  - Back: `steps.back`.
+  - Next: `steps.next`, disabled while `steps.current.ready === false`.
+  - Save: when `steps.canSave`, disabled until `steps.allReady`.
+
+  Save often takes Next's place on the last step. Ignore a click whose `event.detail > 1`, so a
+  double-click on Next doesn't save.
+
+<Install item="form-steps" />

@@ -264,6 +264,32 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "use-form-steps",
+      "type": "registry:hook",
+      "title": "useFormSteps",
+      "description": "A form in steps: Next checks the step, editing opens any, a failed save opens the step with the error.",
+      "files": [
+        {
+          "path": "registry/hooks/use-form-steps.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "form-steps",
+      "type": "registry:component",
+      "title": "Form steps",
+      "description": "The numbered step row and the step panels for useFormSteps.",
+      "dependencies": ["lucide-react", "tailwind-merge"],
+      "registryDependencies": ["@geekofia/use-form-steps"],
+      "files": [
+        {
+          "path": "registry/components/form-steps.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

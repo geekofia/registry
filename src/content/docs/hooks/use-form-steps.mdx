@@ -1,0 +1,59 @@
+---
+title: useFormSteps
+description: A form in steps. Next checks the step, editing opens any, a failed save opens the step with the error.
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import FormStepsDemo from "../../../components/demos/form-steps";
+
+<Demo>
+  <FormStepsDemo client:load />
+</Demo>
+
+```tsx
+import { useFormSteps } from "@/hooks/use-form-steps";
+
+// With react-hook-form: each step checks its own fields on Next.
+const steps = useFormSteps({
+  editing: location != null,
+  steps: [
+    {
+      id: "basics",
+      title: "Basics",
+      fields: ["name", "timeZone"],
+      validate: () => form.trigger(["name", "timeZone"]),
+    },
+    { id: "address", title: "Address", fields: ["city"], validate: () => form.trigger(["city"]) },
+  ],
+});
+
+<form
+  onSubmit={steps.submit(
+    form.handleSubmit(save, (errors) => steps.showFirstError(Object.keys(errors))),
+  )}
+/>;
+
+// A form that checks as you type: `ready` instead of `validate`.
+useFormSteps({ editing, steps: [{ id: "hours", title: "Hours", ready: name !== "" }] });
+```
+
+- **Adding:**
+  - `next()` runs the step's `validate` first, and won't move while its `ready` is false.
+  - `back()` keeps what was typed.
+  - Steps already reached can be opened again with `goTo(id)`.
+  - `canSave` is true only on the last step.
+- **Editing:** any step opens, and `canSave` is always true.
+- **Errors:**
+  - `stepsWithErrors(fieldNames)` gives the steps holding them (nested names like
+    `options.2.label` count). Pass it to FormSteps' `errorIds`.
+  - `showFirstError(fieldNames)` opens the first such step.
+- **`submit(handler)`** wraps the form's submit handler. Before the last step, while adding, a
+  submit moves on instead of saving.
+- **`allReady`** and **`notReadyIds`** cover forms that use `ready`. `reset()` goes back to the
+  first step, for a new form.
+
+It holds no form state, so it works with any form library or none. Draw it with
+[form steps](/registry/components/form-steps/).
+
+<Install item="use-form-steps" />
