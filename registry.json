@@ -238,6 +238,32 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "note",
+      "type": "registry:component",
+      "title": "Note",
+      "description": "A tinted note about a whole form or page, info or warning.",
+      "dependencies": ["lucide-react", "tailwind-merge"],
+      "files": [
+        {
+          "path": "registry/components/note.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "field-info",
+      "type": "registry:component",
+      "title": "Field info",
+      "description": "An info button beside a field's label, opening its explanation on hover or tap.",
+      "dependencies": ["@base-ui/react", "lucide-react", "tailwind-merge"],
+      "files": [
+        {
+          "path": "registry/components/field-info.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }
