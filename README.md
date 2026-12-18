@@ -42,10 +42,12 @@ it lists, and import `tokens.css` after Tailwind so its colours work.
 | `switch`                  | An on/off switch                                                      |
 | `note`                    | A tinted note about a whole form or page, info or warning             |
 | `field-info`              | An ⓘ beside a field's label, opening on hover or tap                  |
+| `form-steps`              | A numbered step row and step panels, for a form in steps              |
 | `data-table`              | A server-driven table with search, sorting and cursor pages           |
 | `use-debounced-value`     | A value once it stops changing                                        |
 | `use-media-query`         | A media query kept up to date, and `useIsMobile`                      |
 | `use-cursor-table-params` | A server table's state in the URL, with any router                    |
+| `use-form-steps`          | A form in steps: Next checks the step, editing opens any step         |
 
 ## Develop
 
