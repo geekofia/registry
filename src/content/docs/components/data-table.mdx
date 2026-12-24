@@ -59,7 +59,8 @@ sorting: TanStack Table offers a header's sort button only for columns it can re
 a column that only renders a `cell`, give it an `accessorFn` that returns the value it shows (`() =>
 null` works too, but a real value keeps it sortable in client mode).
 
-`onRowClick` makes rows clickable; links and buttons inside a row still act on their own. Give each
+`onRowClick` makes rows clickable; links, buttons, inputs, and checkboxes, switches and radios
+(spans with their role, as Base UI and Radix draw them) inside a row still act on their own. Give each
 row a real link too, for keyboards. `labels` translates loading, error, previous and next. `classNames` (`search`, `frame`, `head`, `cell`, `footer`, `pageButton`) restyles it.
 
 ## A list loaded whole
