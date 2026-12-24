@@ -133,6 +133,35 @@ describe("DataTable", () => {
     await user.click(within(asha).getByRole("link"));
     expect(on.onRowClick).not.toHaveBeenCalled();
   });
+
+  it("lets a checkbox drawn as a span act on its own, the click on its tick included", async () => {
+    const user = userEvent.setup();
+    const on = handlers();
+    const picked = vi.fn();
+    const columns: DataTableColumn<Person>[] = [
+      {
+        id: "select",
+        header: "",
+        cell: ({ row }) => (
+          <span
+            role="checkbox"
+            aria-checked="false"
+            aria-label={`Pick ${row.original.name}`}
+            tabIndex={0}
+            onClick={() => picked(row.original.id)}
+          >
+            <svg data-testid={`tick-${row.original.id}`} />
+          </span>
+        ),
+      },
+      ...COLUMNS,
+    ];
+    render(<Table {...on} columns={columns} />);
+    await user.click(screen.getByRole("checkbox", { name: "Pick Asha" }));
+    await user.click(screen.getByTestId("tick-1"));
+    expect(picked).toHaveBeenCalledTimes(2);
+    expect(on.onRowClick).not.toHaveBeenCalled();
+  });
 });
 
 // A whole list, loaded at once: the table sorts it itself.

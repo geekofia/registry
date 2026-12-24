@@ -68,7 +68,10 @@ const columnClassName = (columnDef: { meta?: unknown }) => {
 /** Who sorts the rows: the server (the caller asks it for each sort), or the table itself. */
 export type DataTableSortMode = "server" | "client";
 
-const INTERACTIVE = "a, button, input, select, textarea, [role='menuitem']";
+// A click on any of these, or inside one, is theirs, not the row's. Base UI and Radix draw
+// checkboxes, switches and radios as spans or buttons with a role, not inputs.
+const INTERACTIVE =
+  "a, button, input, select, textarea, [role='menuitem'], [role='checkbox'], [role='switch'], [role='radio']";
 const CELL = "px-3 py-2.5 align-middle";
 const PAGE =
   "border-input hover:bg-muted inline-flex h-8 items-center gap-1 rounded-lg border px-3 text-sm font-medium disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 pointer-coarse:h-10";
