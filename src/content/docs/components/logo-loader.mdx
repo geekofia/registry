@@ -1,0 +1,44 @@
+---
+title: Logo loader
+description: Your logo breathing inside a spinning ring, with Loading… under it, after a short delay.
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import LogoLoaderDemo from "../../../components/demos/logo-loader";
+
+<Demo>
+  <LogoLoaderDemo client:load />
+</Demo>
+
+## Usage
+
+```tsx
+import { LogoLoader } from "@/components/logo-loader";
+
+<Suspense fallback={<LogoLoader logo={<img src="/logo.svg" alt="" />} />}>
+  <Page />
+</Suspense>;
+
+<LogoLoader logo={<Logo />} fullScreen label="Starting…" />;
+```
+
+For a page or an app that's loading, in place of a bare spinner. Inside a page, keep skeletons
+for what has a shape (a table, a card): they show what's coming, which a logo can't.
+
+- **`logo`**: any node, an `<img>` or an inline SVG. It fills the logo's box in the middle of the
+  ring, and breathes (its opacity rises and falls, every 2 s).
+- **`delay`**: milliseconds before anything is drawn, 300 by default, so a quick load never
+  flashes it. `0` shows it at once.
+- **`label`**: "Loading…" by default, under the ring and as the status's name; **`hideLabel`**
+  keeps it for screen readers only.
+- **`size`**: `sm`, `md` (the default) or `lg`. **`fullScreen`** covers the viewport; otherwise
+  it fills and centres in its parent.
+- **Reduced motion:** with `prefers-reduced-motion`, nothing moves: the ring stops spinning and
+  fades in and out instead, and the logo still breathes, so it never looks frozen.
+- **`className`** wins over its classes; `classNames` styles the `ring`, the `logo` and the
+  `label`. The ring takes the `primary` colour.
+
+It has `role="status"`.
+
+<Install item="logo-loader" />
