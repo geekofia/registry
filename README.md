@@ -45,6 +45,7 @@ it lists, and import `tokens.css` after Tailwind so its colours work.
 | `form-steps`              | A numbered step row and step panels, for a form in steps              |
 | `how-it-works-card`       | A page's how-it-works: icons, ticked points and links                 |
 | `page-aside`              | A side column on a wide page, a sheet from a button on a narrow one   |
+| `logo-loader`             | Your logo breathing in a spinning ring, after a short delay           |
 | `data-table`              | A server-driven table with search, sorting and cursor pages           |
 | `use-debounced-value`     | A value once it stops changing                                        |
 | `use-media-query`         | A media query kept up to date, and `useIsMobile`                      |

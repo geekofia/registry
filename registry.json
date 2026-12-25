@@ -316,6 +316,19 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "logo-loader",
+      "type": "registry:component",
+      "title": "Logo loader",
+      "description": "Your logo breathing inside a spinning ring, with Loading… under it, after a short delay.",
+      "dependencies": ["tailwind-merge"],
+      "files": [
+        {
+          "path": "registry/components/logo-loader.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }
