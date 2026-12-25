@@ -1,0 +1,42 @@
+---
+title: Page aside
+description: A side column beside a wide page, opened in a sheet from a button on a narrower one.
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import PageAsideDemo from "../../../components/demos/page-aside";
+
+<Demo>
+  <PageAsideDemo client:load />
+</Demo>
+
+## Usage
+
+```tsx
+import { PageAsideTrigger, PageWithAside } from "@/components/page-aside";
+import { HowItWorksCard } from "@/components/how-it-works-card";
+
+<PageWithAside aside={<HowItWorksCard {...card} />} label="How backups work">
+  <div className="flex justify-end gap-2">
+    <PageAsideTrigger />
+    <button>Back up now</button>
+  </div>
+  <BackupsTable />
+</PageWithAside>;
+```
+
+For explainers that help but shouldn't take a page's room: how it works, how to open a file.
+On a page area **88rem** wide and up, the `aside` sits in a 20rem column beside the page and
+stays in view as it scrolls. Narrower, a 13-inch laptop with a sidebar open, it's hidden so
+tables get the full width, and **`PageAsideTrigger`** opens it in a sheet from the right.
+Drag the demo's edge to see it switch.
+
+- It's the **page area** that's measured, with a container query, not the window: opening or
+  closing a sidebar switches it too.
+- **`label`** names the sheet for screen readers; **`closeLabel`** (default "Close") its close
+  button.
+- **`PageAsideTrigger`** takes its text as children (default "How it works") and an `icon`. It
+  shows only while the column is hidden, and draws nothing outside a `PageWithAside`.
+
+<Install item="page-aside" />

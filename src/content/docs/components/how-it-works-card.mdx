@@ -1,0 +1,45 @@
+---
+title: How it works card
+description: A page's how-it-works, with icons, a title, ticked points and links.
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import HowItWorksCardDemo from "../../../components/demos/how-it-works-card";
+
+<Demo>
+  <HowItWorksCardDemo client:load />
+</Demo>
+
+## Usage
+
+```tsx
+import { DatabaseIcon, ShieldCheckIcon } from "lucide-react";
+import { Link } from "react-router";
+import { HowItWorksCard } from "@/components/how-it-works-card";
+
+<HowItWorksCard
+  icon={<DatabaseIcon />}
+  badge={<ShieldCheckIcon />}
+  title="How backups work"
+  points={[
+    "A complete copy of your organization: every record and file.",
+    "Encrypted with your passphrase, and restored into a new organization.",
+  ]}
+  links={[{ href: "/help/backups", label: "Learn more" }]}
+  renderLink={({ href, ...props }) => <Link to={href} {...props} />}
+/>;
+```
+
+Beside a page's tables, it says what the page is for, so the page needs no paragraph above
+them. On a page that's sometimes narrow, put it in a [page aside](/registry/components/page-aside/).
+
+- **`icon`** is drawn large; **`badge`**, optional, sits over its corner.
+- **`points`**: the few things worth knowing, each with a tick. Three reads best.
+- **`links`** are plain `<a>`s. Pass **`renderLink`** to use your router's link.
+- **`className`** wins over the card's classes; `classNames` styles the `title`, each `point`
+  and each `link`.
+
+It's a region named by its title.
+
+<Install item="how-it-works-card" />
