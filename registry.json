@@ -290,6 +290,32 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "how-it-works-card",
+      "type": "registry:component",
+      "title": "How it works card",
+      "description": "A page's how-it-works: icons, a title, ticked points and links, beside its tables.",
+      "dependencies": ["lucide-react", "tailwind-merge"],
+      "files": [
+        {
+          "path": "registry/components/how-it-works-card.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "page-aside",
+      "type": "registry:component",
+      "title": "Page aside",
+      "description": "A side column beside a wide page, opened in a sheet from a button on a narrower one.",
+      "dependencies": ["@base-ui/react", "lucide-react", "tailwind-merge"],
+      "files": [
+        {
+          "path": "registry/components/page-aside.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }
