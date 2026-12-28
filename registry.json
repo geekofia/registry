@@ -329,6 +329,20 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "file-preview",
+      "type": "registry:component",
+      "title": "File preview",
+      "description": "A PDF or an image shown in place, in a frame that keeps its height, with a loader until it loads.",
+      "dependencies": ["lucide-react", "tailwind-merge"],
+      "registryDependencies": ["@geekofia/logo-loader"],
+      "files": [
+        {
+          "path": "registry/components/file-preview.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

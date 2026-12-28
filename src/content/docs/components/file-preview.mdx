@@ -1,0 +1,55 @@
+---
+title: File preview
+description: A PDF or an image shown in place, in a frame that keeps its height, with a loader until it loads.
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import FilePreviewDemo from "../../../components/demos/file-preview";
+
+<Demo>
+  <FilePreviewDemo client:load />
+</Demo>
+
+## Usage
+
+```tsx
+import { FilePreview } from "@/components/file-preview";
+
+<FilePreview kind="pdf" src={file.url} title={file.name} />;
+
+<FilePreview
+  kind="image"
+  src={photo.url}
+  title={photo.name}
+  logo={<img src="/logo.svg" alt="" />}
+  className="h-[70vh]"
+  failed={
+    <>
+      <p>The file didn't load.</p>
+      <a href={photo.downloadUrl} download>
+        Download it
+      </a>
+    </>
+  }
+/>;
+```
+
+For a file opened in a dialog or a page: a PDF in a frame, an image fitted inside it. Anything
+else (a spreadsheet, a zip) has no preview; offer the download instead.
+
+- **The frame keeps its height** (`h-[60vh]` unless `className` says otherwise) before the file
+  arrives, so a dialog doesn't shrink to its header while an image is still 0 px tall.
+- **While it loads**, the [logo loader](../logo-loader/) fills the frame, with `logo` (a file
+  icon by default) and `loadingLabel` ("Loading the file"). It waits 300 ms, so a quick load
+  shows nothing. `loader` replaces it with your own.
+- **An image that doesn't load** shows `failed` ("The file didn't load." by default) in the frame,
+  as an alert: a sentence, or a sentence and a download link.
+- **A PDF's frame has no error event**: its loader goes when the frame loads, whatever the
+  browser shows in it.
+- **Another `src`** starts loading again. `onStatusChange` hears `loaded` and `failed`; the frame's
+  `data-status` is `loading`, `loaded` or `failed`.
+- **`className`** wins over the frame's classes; `classNames` styles the `file` (the frame or the
+  image) and the `failed` message.
+
+<Install item="file-preview" />
