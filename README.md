@@ -46,6 +46,7 @@ it lists, and import `tokens.css` after Tailwind so its colours work.
 | `how-it-works-card`       | A page's how-it-works: icons, ticked points and links                 |
 | `page-aside`              | A side column on a wide page, a sheet from a button on a narrow one   |
 | `logo-loader`             | Your logo breathing in a spinning ring, after a short delay           |
+| `file-preview`            | A PDF or image in a frame that keeps its height, with a loader        |
 | `data-table`              | A server-driven table with search, sorting and cursor pages           |
 | `use-debounced-value`     | A value once it stops changing                                        |
 | `use-media-query`         | A media query kept up to date, and `useIsMobile`                      |
