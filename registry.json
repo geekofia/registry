@@ -168,6 +168,19 @@
       ]
     },
     {
+      "name": "choice-card",
+      "type": "registry:component",
+      "title": "Choice card",
+      "description": "Choices as cards, one picked, with an icon, a title, badges and a description.",
+      "dependencies": ["@base-ui/react", "tailwind-merge"],
+      "files": [
+        {
+          "path": "registry/components/choice-card.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "data-table",
       "type": "registry:component",
       "title": "Data table",

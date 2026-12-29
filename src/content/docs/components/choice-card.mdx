@@ -1,0 +1,47 @@
+---
+title: Choice card
+description: Choices as cards, one picked, with an icon, a title, badges and a description.
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import ChoiceCardDemo from "../../../components/demos/choice-card";
+
+<Demo>
+  <ChoiceCardDemo client:load />
+</Demo>
+
+shadcn/ui shows a "choice card" as an example of its radio group and field; this is that as one
+component, with nothing else to install.
+
+## Usage
+
+```tsx
+import { ShieldCheckIcon, ShieldOffIcon } from "lucide-react";
+import { ChoiceCard, ChoiceCardGroup } from "@/components/choice-card";
+
+<ChoiceCardGroup aria-label="Who must use an authenticator" value={value} onValueChange={setValue}>
+  <ChoiceCard
+    value="everyone"
+    icon={<ShieldCheckIcon />}
+    title="Everyone"
+    badge={<Badge>Recommended</Badge>}
+    description="Every login: owners, admins and members."
+  />
+  <ChoiceCard
+    value="optional"
+    icon={<ShieldOffIcon />}
+    title="No one"
+    description="Each person chooses."
+  />
+</ChoiceCardGroup>;
+```
+
+- `ChoiceCardGroup` takes Base UI's `RadioGroup` props (`value`, `defaultValue`,
+  `onValueChange`, `disabled`, `name`, …). Name it with `aria-label` or `aria-labelledby`.
+  Lay the cards out with `className` (`sm:grid-cols-3` for a row).
+- `ChoiceCard` takes `value`, `title`, and optionally `description`, `icon` (a 16px icon, in a
+  tile that takes the primary colour when picked), `badge` (beside the title) and `disabled`.
+  The whole card picks it, and the radio is named by its title and description.
+
+<Install item="choice-card" />
