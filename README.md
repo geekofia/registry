@@ -48,6 +48,7 @@ it lists, and import `tokens.css` after Tailwind so its colours work.
 | `page-aside`              | A side column on a wide page, a sheet from a button on a narrow one   |
 | `logo-loader`             | Your logo breathing in a spinning ring, after a short delay           |
 | `file-preview`            | A PDF or image in a frame that keeps its height, with a loader        |
+| `chat-panel`              | An AI chat: panel, thread, tool steps, composer, welcome, action card |
 | `data-table`              | A server-driven table with search, sorting and cursor pages           |
 | `use-debounced-value`     | A value once it stops changing                                        |
 | `use-media-query`         | A media query kept up to date, and `useIsMobile`                      |
