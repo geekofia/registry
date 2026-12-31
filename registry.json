@@ -356,6 +356,44 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "chat-panel",
+      "type": "registry:component",
+      "title": "Chat panel",
+      "description": "An AI chat's panel, thread, tool steps, composer, welcome and action cards, driven by props, with a reducer for streamed turns.",
+      "dependencies": ["@base-ui/react", "lucide-react", "tailwind-merge"],
+      "registryDependencies": ["@geekofia/markdown-lite"],
+      "files": [
+        {
+          "path": "registry/lib/chat-turn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/hooks/use-collapse-while.ts",
+          "type": "registry:hook"
+        },
+        {
+          "path": "registry/components/chat-panel.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/components/chat-thread.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/components/chat-composer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/components/chat-welcome.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/components/chat-action-card.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

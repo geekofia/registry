@@ -1,0 +1,108 @@
+---
+title: Chat panel
+description: An AI chat's panel, thread, tool steps, composer, welcome and action cards, driven by props, with a reducer for streamed turns.
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import ChatPanelDemo from "../../../components/demos/chat-panel";
+
+<Demo>
+  <ChatPanelDemo client:load />
+</Demo>
+
+The UI of an AI assistant's chat, as parts. It's UI only: your app owns the transport (GraphQL
+and a socket, REST and server-sent events, …), turns its events into `ChatTurnEvent`s and passes
+them to `chatTurnReducer`. Saved turns, links and cards stay your app's; you lay each turn out
+with the parts.
+
+## Usage
+
+```tsx
+import { useReducer } from "react";
+import { ChatPanel, ChatPanelFooter, ChatPanelHeader } from "@/components/chat-panel";
+import {
+  ChatAnswer,
+  ChatBody,
+  ChatComposerArea,
+  ChatLiveSteps,
+  ChatQuestion,
+  ChatSteps,
+  ChatThread,
+  ChatWorking,
+} from "@/components/chat-thread";
+import { ChatComposer } from "@/components/chat-composer";
+import { ChatWelcome } from "@/components/chat-welcome";
+import { CHAT_IDLE, chatTurnReducer } from "@/lib/chat-turn";
+
+// Name your card and proposal types (here, none and { id }).
+const [turn, dispatch] = useReducer(chatTurnReducer<unknown, { id: string }>, CHAT_IDLE);
+// Your transport: dispatch({ kind: "START" }), then each event as it arrives.
+
+<ChatPanel
+  label="Assistant"
+  expanded={expanded}
+  header={
+    <ChatPanelHeader
+      title="Assistant"
+      onNewChat={newChat}
+      expanded={expanded}
+      onExpandedChange={setExpanded}
+      onClose={close}
+    />
+  }
+>
+  <ChatBody>
+    <ChatThread scrollKey={[turns.length, turn.text, turn.tools.length].join(":")}>
+      {turns.length === 0 && <ChatWelcome title="What can I help with?" onPick={send} />}
+      {turns.map((saved) => (
+        <div key={saved.id} className="flex flex-col gap-2">
+          <ChatQuestion>{saved.question}</ChatQuestion>
+          <ChatSteps steps={saved.steps} renderIcon={renderIcon} />
+          <ChatAnswer text={saved.reply} />
+        </div>
+      ))}
+      {turn.status === "running" && (
+        <>
+          <ChatLiveSteps steps={turn.tools} renderIcon={renderIcon} />
+          {turn.text ? <ChatAnswer text={turn.text} /> : <ChatWorking />}
+        </>
+      )}
+    </ChatThread>
+    <ChatComposerArea>
+      <ChatComposer onSend={send} disabledReason={busy ? "Answering…" : null} />
+    </ChatComposerArea>
+  </ChatBody>
+  <ChatPanelFooter>Answers can be wrong.</ChatPanelFooter>
+</ChatPanel>;
+```
+
+- **`chatTurnReducer`** builds the answer being written from events: `START`, `RESET`,
+  `TEXT_DELTA` (`text`), `TEXT_RESET`, `TOOL_STARTED` (`toolUseId`, `label`, `icon`),
+  `TOOL_FINISHED` (`toolUseId`, `ok`, `detail`, `cards`), `PROPOSAL` (`proposal`, one per id),
+  `DONE` (`messageId`, `note`) and `ERROR` (`code`, `message`, kept as sent). Other kinds are
+  ignored, and nothing but `START` and `RESET` changes a turn that isn't running.
+- **`ChatPanel`** is the frame: `variant="inset"` (the default) is a card fixed at the right edge,
+  420px wide or up to 64rem `expanded`; `variant="plain"` is a full-height column to put in your
+  own sheet or dialog. `label` names it, `header` goes on top, and `watermark` sits behind
+  everything.
+- **`ChatPanelHeader`** has a `start` slot (a history menu, say), the `title`, then New chat,
+  Expand (only with `onExpandedChange`) and Close.
+- **`ChatThread`** scrolls to the end whenever `scrollKey` changes. In it: `ChatQuestion`,
+  `ChatAnswer` (markdown-lite), `ChatSteps` (a finished turn's steps, folded), `ChatLiveSteps`
+  (the running turn's), `ChatWorking`, and `ChatProblem` (a message with a button: an error
+  with Retry, or `tone="notice"`). `renderIcon` draws a step's icon from its name.
+- **`ChatComposer`**: Enter sends, Shift+Enter is a new line, `disabledReason` disables it and
+  becomes the placeholder, `maxLength` defaults to 4000, and `onStop` swaps Send for Stop.
+- **`ChatWelcome`**: an `icon` tile, `greeting` over `title`, a `description`, and `suggestions`
+  as chips that call `onPick` with their label.
+- **`ChatActionCard`** is a card the assistant suggests, with `ChatActionRow`s: Confirm and
+  Dismiss while `pending`, then what `confirmed` (`confirmedLabel`, `outcome`, or `failed`),
+  `dismissed`, `expired` or `stale` says. `error` shows inline.
+- **`useCollapseWhile(active, { open, setOpen, disabled })`** collapses something, such as your
+  nav sidebar, while the panel is open, and reopens it afterwards only if it collapsed it.
+- Every string has an English default and a `labels` prop (or a `label` one) to translate it.
+- A running step's title uses shadcn's `shimmer` utility (from `shadcn/tailwind.css`); without
+  it, the title just doesn't shimmer.
+
+<Install item="chat-panel" />
